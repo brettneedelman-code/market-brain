@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Market Brain</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    :root {
+      --bg:         #0A0A0A;
+      --surface:    #151515;
+      --surface-2:  #1E1E1E;
+      --surface-3:  #252525;
+      --orange:     #FF5F00;
+      --orange-lo:  rgba(255, 95, 0, 0.12);
+      --orange-mid: rgba(255, 95, 0, 0.25);
+      --text:       #F5F5F0;
+      --text-mid:   #888880;
+      --text-dim:   #444440;
+      --success:    #22C55E;
+      --success-lo: rgba(34,197,94,0.12);
+      --danger:     #EF4444;
+      --danger-lo:  rgba(239,68,68,0.12);
+      --border:     rgba(255,255,255,0.07);
+      --border-2:   rgba(255,255,255,0.12);
+      --font-hd:    'Barlow Condensed', sans-serif;
+      --font-mono:  'JetBrains Mono', monospace;
+      --font-body:  'Barlow', sans-serif;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-body);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #app {
+      height: 100vh;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── HEADER ─────────────────────────────────── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+
+    .header-wordmark {
+      font-family: var(--font-hd);
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      line-height: 1;
+    }
+
+    .header-wordmark .hi { color: var(--orange); }
+    .header-wordmark .lo { color: var(--text-mid); font-weight: 600; }
+
+    .header-right { display: flex; gap: 8px; align-items: center; }
+
+    .icon-btn {
+      background: transparent;
+      border: 1px solid var(--border-2);
+      color: var(--text-mid);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+    .icon-btn:active { color: var(--text); border-color: var(--text-mid); }
+
+    /* ── PROGRESS ────────────────────────────────── */
+    .prog-track {
+      height: 3px;
+      background: var(--border);
+      flex-shrink: 0;
+    }
+    .prog-fill {
+      height: 100%;
+      background: var(--orange);
+      transition: width 0.4s cubic-bezier(.4,0,.2,1);
+    }
+
+    /* ── SCROLL CONTENT ──────────────────────────── */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 0;
+    }
+
+    .pad { padding: 22px 18px 32px; }
+
+    /* ── TYPOGRAPHY ──────────────────────────────── */
+    .page-title {
+      font-family: var(--font-hd);
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      line-height: 0.95;
+      margin-bottom: 6px;
+    }
+
+    .page-sub {
+      font-family: var(--font-body);
+      font-size: 13px;
+      color: var(--text-mid);
+      margin-bottom: 28px;
+      line-height: 1.4;
+    }
+
+    .tag {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 3px;
+      margin-bottom: 10px;
+    }
+    .tag-orange { background: var(--orange-lo); color: var(--orange); border: 1px solid var(--orange-mid); }
+    .tag-green  { background: var(--success-lo); color: var(--success); border: 1px solid rgba(34,197,94,.25); }
+    .tag-dim    { background: var(--surface-2); color: var(--text-mid); border: 1px solid var(--border); }
+
+    .q-step {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+
+    .q-prompt {
+      font-family: var(--font-hd);
+      font-size: 34px;
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: 0.01em;
+      margin-bottom: 6px;
+    }
+
+    .q-hint {
+      font-size: 13px;
+      color: var(--text-mid);
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    /* ── FORM ELEMENTS ───────────────────────────── */
+    .field-label {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: 7px;
+    }
+
+    .field-wrap { margin-bottom: 18px; }
+
+    .text-input {
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      color: var(--text);
+      padding: 14px 16px;
+      border-radius: 10px;
+      font-family: var(--font-body);
+      font-size: 19px;
+      font-weight: 500;
+      outline: none;
+      -webkit-appearance: none;
+      transition: border-color 0.15s;
+    }
+    .text-input::placeholder { color: var(--text-dim); }
+    .text-input:focus { border-color: var(--orange); }
+
+    /* ── MIC BUTTON ──────────────────────────────── */
+    .mic-btn {
+      width: 100%;
+      height: 88px;
+      border-radius: 14px;
+      border: 2px solid var(--orange);
+      background: var(--orange-lo);
+      color: var(--orange);
+      font-family: var(--font-hd);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 12px;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mic-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 40%, rgba(255,95,0,.06));
+      pointer-events: none;
+    }
+
+    .mic-btn.state-idle   { border-color: var(--orange); color: var(--orange); background: var(--orange-lo); }
+    .mic-btn.state-more   { border-color: var(--orange); color: var(--orange); background: var(--orange-lo); }
+    .mic-btn.state-rec    { border-color: var(--danger); color: var(--danger); background: var(--danger-lo); animation: pulse-border 1.2s ease-in-out infinite; }
+    .mic-btn.state-done   { border-color: var(--success); color: var(--success); background: var(--success-lo); }
+    .mic-btn.state-keep   { border-color: var(--text-dim); color: var(--text-mid); background: var(--surface-2); }
+
+    @keyframes pulse-border {
+      0%,100% { box-shadow: 0 0 0 0 rgba(239,68,68,0.4); }
+      50%      { box-shadow: 0 0 0 10px rgba(239,68,68,0); }
+    }
+
+    .rec-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--danger);
+      animation: blink 1s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50%      { opacity: 0.35; }
+    }
+
+    /* ── TRANSCRIPT BOX ──────────────────────────── */
+    .transcript-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      min-height: 72px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      color: var(--text-mid);
+      word-break: break-word;
+      margin-bottom: 14px;
+      transition: border-color 0.2s;
+    }
+    .transcript-box.live   { border-color: var(--danger); color: var(--text); }
+    .transcript-box.filled { border-color: var(--border-2); color: var(--text); }
+    .t-placeholder { color: var(--text-dim); font-style: italic; }
+
+    /* ── EXISTING VALUE PILL ─────────────────────── */
+    .existing-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--orange);
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+    }
+    .existing-pill .ep-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      letter-spacing: 0.12em;
+      color: var(--orange);
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .existing-pill .ep-val {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-mid);
+      line-height: 1.5;
+    }
+
+    /* ── BUTTONS ─────────────────────────────────── */
+    .btn {
+      width: 100%;
+      height: 58px;
+      border-radius: 12px;
+      border: none;
+      font-family: var(--font-hd);
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.1s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+    .btn:active { opacity: 0.82; transform: scale(0.985); }
+
+    .btn-primary   { background: var(--orange); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text-mid); border: 1px solid var(--border-2); }
+    .btn-ghost     { background: transparent; color: var(--text-dim); border: 1px solid var(--border); font-size: 14px; font-weight: 600; height: 46px; }
+
+    .btn-row { display: flex; gap: 10px; }
+    .btn-row .btn { flex: 1; }
+
+    /* ── DATA CARDS ──────────────────────────────── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+
+    .data-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .data-cell {
+      background: var(--surface-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 54px;
+    }
+    .data-cell.span2 { grid-column: 1 / -1; }
+    .dc-label {
+      font-family: var(--font-mono);
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .dc-val {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.4;
+      word-break: break-word;
+    }
+    .dc-val.muted { color: var(--text-mid); }
+
+    .card-logo-name {
+      font-family: var(--font-hd);
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin-bottom: 14px;
+    }
+
+    /* ── LOADING ─────────────────────────────────── */
+    .loading-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      padding: 40px 20px;
+      text-align: center;
+    }
+    .spinner {
+      width: 44px;
+      height: 44px;
+      border: 3px solid var(--border);
+      border-top-color: var(--orange);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+      margin-bottom: 24px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-label {
+      font-family: var(--font-hd);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text-mid);
+      letter-spacing: 0.06em;
+    }
+    .loading-sub {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 8px;
+    }
+
+    /* ── SUCCESS ─────────────────────────────────── */
+    .success-screen {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 48px 24px 32px;
+    }
+    .success-check {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      background: var(--success-lo);
+      border: 2px solid var(--success);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 34px;
+      margin-bottom: 24px;
+      animation: pop-in 0.4s cubic-bezier(.34,1.56,.64,1);
+    }
+    @keyframes pop-in {
+      from { transform: scale(0.3); opacity: 0; }
+      to   { transform: scale(1);   opacity: 1; }
+    }
+
+    /* ── ERROR BANNER ────────────────────────────── */
+    .err-banner {
+      background: var(--danger-lo);
+      border: 1px solid rgba(239,68,68,.3);
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--danger);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    /* ── SPACERS ─────────────────────────────────── */
+    .gap8  { height: 8px; }
+    .gap12 { height: 12px; }
+    .gap16 { height: 16px; }
+    .gap24 { height: 24px; }
+
+    /* ── DIVIDER ─────────────────────────────────── */
+    .divider {
+      height: 1px;
+      background: var(--border);
+      margin: 20px 0;
+    }
+
+    /* ── SETTINGS MODAL ──────────────────────────── */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: flex-end;
+    }
+    .modal-bg.open { display: flex; }
+    .modal-sheet {
+      background: var(--surface);
+      border: 1px solid var(--border-2);
+      border-radius: 20px 20px 0 0;
+      padding: 28px 18px 48px;
+      width: 100%;
+      animation: slide-up 0.3s cubic-bezier(.4,0,.2,1);
+    }
+    @keyframes slide-up {
+      from { transform: translateY(60px); opacity: 0; }
+      to   { transform: translateY(0);    opacity: 1; }
+    }
+    .modal-title {
+      font-family: var(--font-hd);
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .modal-sub {
+      font-size: 13px;
+      color: var(--text-mid);
+      margin-bottom: 24px;
+    }
+
+    /* ── SECTION HEADER ──────────────────────────── */
+    .section-hd {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--orange);
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    /* ── LINK ────────────────────────────────────── */
+    .link-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+<div id="app">
+  <div class="header">
+    <div class="header-wordmark">
+      <span class="hi">MARKET</span><span class="lo">BRAIN</span>
+    </div>
+    <div class="header-right">
+      <button class="icon-btn" onclick="showSettings()">⚙ CONFIG</button>
+    </div>
+  </div>
+  <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+  <div class="content" id="content"></div>
+</div>
+
+<!-- Settings Modal -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-sheet">
+    <div class="modal-title">CONFIGURATION</div>
+    <div class="modal-sub">Stored locally on this device only.</div>
+
+    <div class="field-wrap">
+      <label class="field-label">Claude API Key</label>
+      <input type="password" class="text-input" id="cfg-apikey" placeholder="sk-ant-api03-..." autocomplete="off" style="font-size:14px">
+    </div>
+    <div class="field-wrap">
+      <label class="field-label">Apps Script Web App URL</label>
+      <input type="text" class="text-input" id="cfg-url" placeholder="https://script.google.com/macros/s/..." autocomplete="off" style="font-size:13px">
+    </div>
+
+    <button class="btn btn-primary" onclick="saveSettings()">SAVE CONFIG</button>
+    <div class="gap12"></div>
+    <button class="btn btn-ghost" onclick="closeSettings()">CANCEL</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// QUESTIONS
+// ═══════════════════════════════════════════════════════
+const QS = [
+  {
+    id: 'logo',
+    label: 'Logo Name',
+    prompt: "What's the logo name?",
+    hint: 'Company or account name',
+    required: true,
+  },
+  {
+    id: 'priority',
+    label: 'DAR Priority',
+    prompt: "What's the DAR priority?",
+    hint: 'High, Medium, Low, TBD, or No Productive Actions',
+    required: true,
+  },
+  {
+    id: 'cddc',
+    label: 'CD / DC Status',
+    prompt: "What's the CD and DC status?",
+    hint: '"CD yes DC no", "both TBD", etc.',
+    required: true,
+  },
+  {
+    id: 'p1',
+    label: 'P1 Next Step',
+    prompt: "What's the P1 next step?",
+    hint: 'Primary next action',
+    required: true,
+  },
+  {
+    id: 'vip',
+    label: 'VIP Locations + Count',
+    prompt: 'VIP locations and total count?',
+    hint: 'Location names and total number of locations',
+    required: true,
+  },
+  {
+    id: 'comps',
+    label: 'Competitor Intel',
+    prompt: 'Any competitor intel?',
+    hint: 'Say "none" to skip',
+    required: false,
+  },
+  {
+    id: 'ctx',
+    label: 'Critical Context',
+    prompt: 'Any critical context?',
+    hint: 'Key notes, blockers, anything else',
+    required: false,
+  },
+];
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let S = {
+  screen: 'search', // search | found | question | claudeLoad | review | submitting | success
+  qIdx: 1,          // question index (0 = logo, handled by search screen)
+  answers: {},      // { [qId]: rawVoiceText }
+  existing: null,   // existing sheet row data
+  rowIdx: null,     // sheet row index if updating
+  cleaned: null,    // claude-structured output
+  errMsg: '',
+  isRec: false,
+  liveText: '',     // accumulating transcript for current question
+};
+
+// ═══════════════════════════════════════════════════════
+// SPEECH RECOGNITION
+// ═══════════════════════════════════════════════════════
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+let recTarget = null; // 'search' | 'question'
+
+function initRec() {
+  if (!SR) return;
+  rec = new SR();
+  rec.continuous = false;
+  rec.interimResults = true;
+  rec.lang = 'en-US';
+  rec.maxAlternatives = 1;
+
+  rec.onresult = (e) => {
+    let interim = '', final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const t = e.results[i][0].transcript;
+      if (e.results[i].isFinal) final += t;
+      else interim += t;
+    }
+    if (final) {
+      S.liveText = (S.liveText + ' ' + final).trim();
+    }
+    const display = S.liveText + (interim ? ' ' + interim : '');
+    updateTranscript(display.trim(), true);
+  };
+
+  rec.onend = () => {
+    if (S.isRec) {
+      // Auto-stopped by silence - save and update UI
+      S.isRec = false;
+      saveCurrentAnswer();
+      refreshMicBtn();
+    }
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === 'not-allowed') {
+      alert('Microphone access required. Please allow it in Settings → Safari → Microphone.');
+    }
+    S.isRec = false;
+    refreshMicBtn();
+  };
+}
+
+function startRec() {
+  if (!rec) { alert('Speech recognition not supported. Please type your answer.'); return; }
+  S.liveText = S.answers[currentQId()] || '';
+  S.isRec = true;
+  try { rec.start(); } catch(_) {}
+  refreshMicBtn();
+  updateTranscript(S.liveText || '', false);
+}
+
+function stopRec() {
+  if (!S.isRec) return;
+  S.isRec = false;
+  try { rec.stop(); } catch(_) {}
+  saveCurrentAnswer();
+  refreshMicBtn();
+}
+
+function toggleRec() {
+  if (S.isRec) stopRec(); else startRec();
+}
+
+function currentQId() {
+  return S.screen === 'question' ? QS[S.qIdx].id : 'logo';
+}
+
+function saveCurrentAnswer() {
+  if (S.liveText.trim()) {
+    const id = currentQId();
+    S.answers[id] = S.liveText.trim();
+  }
+}
+
+function refreshMicBtn() {
+  const btn = document.getElementById('micBtn');
+  if (!btn) return;
+  const id = currentQId();
+  const hasAnswer = !!S.answers[id];
+  const kept = S.answers[id] && S.answers[id].startsWith('[KEEP]');
+
+  if (S.isRec) {
+    btn.className = 'mic-btn state-rec';
+    btn.innerHTML = `<div class="rec-dot"></div><span>TAP TO STOP</span>`;
+  } else if (kept) {
+    btn.className = 'mic-btn state-keep';
+    btn.innerHTML = `<span>↩ KEEPING CURRENT</span>`;
+  } else if (hasAnswer) {
+    btn.className = 'mic-btn state-more';
+    btn.innerHTML = `🎤 <span>RE-RECORD / ADD MORE</span>`;
+  } else {
+    btn.className = 'mic-btn state-idle';
+    btn.innerHTML = `🎤 <span>TAP TO RECORD</span>`;
+  }
+}
+
+function updateTranscript(text, isLive) {
+  const box = document.getElementById('txBox');
+  if (!box) return;
+  if (text) {
+    box.className = 'transcript-box ' + (isLive ? 'live' : 'filled');
+    box.textContent = text;
+  } else {
+    const id = currentQId();
+    const saved = S.answers[id];
+    if (saved && !saved.startsWith('[KEEP]')) {
+      box.className = 'transcript-box filled';
+      box.textContent = saved;
+    } else {
+      box.className = 'transcript-box';
+      box.innerHTML = '<span class="t-placeholder">Your answer appears here as you speak…</span>';
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// RENDER ENGINE
+// ═══════════════════════════════════════════════════════
+function render() {
+  const content = document.getElementById('content');
+  const progFill = document.getElementById('progFill');
+
+  let pct = 0;
+  if (S.screen === 'question') pct = (S.qIdx / (QS.length - 1)) * 100;
+  else if (['review','submitting','success'].includes(S.screen)) pct = 100;
+  progFill.style.width = pct + '%';
+
+  switch (S.screen) {
+    case 'search':     content.innerHTML = renderSearch();     break;
+    case 'found':      content.innerHTML = renderFound();      break;
+    case 'question':   content.innerHTML = renderQuestion();   break;
+    case 'claudeLoad': content.innerHTML = renderLoading('Cleaning with Claude…', 'structuring your voice notes'); break;
+    case 'submitting': content.innerHTML = renderLoading('Writing to sheet…', 'updating Demand Logo Strategy'); break;
+    case 'review':     content.innerHTML = renderReview();     break;
+    case 'success':    content.innerHTML = renderSuccess();    break;
+  }
+
+  // After render, restore mic/transcript state
+  if (S.screen === 'search' || S.screen === 'question') {
+    refreshMicBtn();
+    updateTranscript('', false);
+  }
+}
+
+// ───────────────────────────────────────────
+// SEARCH SCREEN
+// ───────────────────────────────────────────
+function renderSearch() {
+  return `
+  <div class="pad">
+    <div class="page-title">LOGO<br>SEARCH</div>
+    <div class="page-sub">Type or speak the logo name to pull existing data or start a new entry.</div>
+
+    ${S.errMsg ? `<div class="err-banner">${S.errMsg}</div>` : ''}
+
+    <div class="field-wrap">
+      <label class="field-label">Logo / Account Name</label>
+      <input type="text" class="text-input" id="logoInput"
+        placeholder="e.g. Home Depot"
+        autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false"
+        style="font-size:20px"
+        value="${S.answers.logo || ''}">
+    </div>
+
+    ${SR ? `
+    <button class="mic-btn state-idle" id="micBtn" onclick="toggleSearchVoice()">
+      🎤 <span>TAP TO SPEAK NAME</span>
+    </button>
+    <div class="transcript-box" id="txBox">
+      <span class="t-placeholder">Spoken name appears here…</span>
+    </div>
+    ` : ''}
+
+    <button class="btn btn-primary" onclick="doSearch()">SEARCH →</button>
+  </div>`;
+}
+
+let searchRec = false;
+let searchTranscript = '';
+
+function toggleSearchVoice() {
+  if (!rec) { alert('Speech recognition not supported.'); return; }
+  if (searchRec) {
+    searchRec = false;
+    try { rec.stop(); } catch(_) {}
+    const btn = document.getElementById('micBtn');
+    if (btn) { btn.className = 'mic-btn state-idle'; btn.innerHTML = '🎤 <span>TAP TO SPEAK NAME</span>'; }
+    const input = document.getElementById('logoInput');
+    if (input && searchTranscript) input.value = searchTranscript.trim();
+    return;
+  }
+
+  searchTranscript = '';
+  searchRec = true;
+
+  rec.onresult = (e) => {
+    let final = '';
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      if (e.results[i].isFinal) final += e.results[i][0].transcript;
+    }
+    searchTranscript += ' ' + final;
+    searchTranscript = searchTranscript.trim();
+    const box = document.getElementById('txBox');
+    if (box && searchTranscript) { box.className = 'transcript-box live'; box.textContent = searchTranscript; }
+  };
+
+  rec.onend = () => {
+    searchRec = false;
+    const btn = document.getElementById('micBtn');
+    if (btn) { btn.className = 'mic-btn state-idle'; btn.innerHTML = '🎤 <span>TAP TO SPEAK NAME</span>'; }
+    const input = document.getElementById('logoInput');
+    if (input && searchTranscript) input.value = searchTranscript.trim();
+    // Re-attach main handlers
+    initRec();
+  };
+
+  rec.onerror = () => {
+    searchRec = false;
+    initRec();
+  };
+
+  try { rec.start(); } catch(_) {}
+  const btn = document.getElementById('micBtn');
+  if (btn) { btn.className = 'mic-btn state-rec'; btn.innerHTML = '<div class="rec-dot"></div> <span>TAP TO STOP</span>'; }
+}
+
+async function doSearch() {
+  const input = document.getElementById('logoInput');
+  const name = (input ? input.value : '').trim();
+  if (!name) { S.errMsg = 'Please enter a logo name first.'; render(); return; }
+
+  S.errMsg = '';
+  S.answers.logo = name;
+
+  const { url } = getCfg();
+  if (!url) { showSettings(); return; }
+
+  // Show inline loading
+  document.getElementById('content').innerHTML = `
+    <div class="loading-screen">
+      <div class="spinner"></div>
+      <div class="loading-label">SEARCHING SHEET</div>
+      <div class="loading-sub">looking up ${name}…</div>
+    </div>`;
+
+  try {
+    const res = await fetch(`${url}?action=search&logo=${encodeURIComponent(name)}`, {
+      redirect: 'follow',
+    });
+    const json = await res.json();
+    if (json.found) {
+      S.existing = json.data;
+      S.rowIdx   = json.rowIndex;
+    } else {
+      S.existing = null;
+      S.rowIdx   = null;
+    }
+    S.answers = { logo: name };
+    S.qIdx    = 1;
+    S.screen  = 'found';
+    render();
+  } catch(e) {
+    S.errMsg  = 'Could not reach sheet. Check your Apps Script URL in ⚙ CONFIG, then try again.';
+    S.screen  = 'search';
+    render();
+  }
+}
+
+// ───────────────────────────────────────────
+// FOUND / NEW SCREEN
+// ───────────────────────────────────────────
+function renderFound() {
+  const logo = S.answers.logo;
+  const ex   = S.existing;
+  const isNew = !ex;
+
+  const existingGrid = ex ? `
+    <div class="section-hd">Current Sheet Data</div>
+    <div class="data-grid">
+      <div class="data-cell">
+        <div class="dc-label">Priority</div>
+        <div class="dc-val">${ex.priority || '—'}</div>
+      </div>
+      <div class="data-cell">
+        <div class="dc-label">CD / DC</div>
+        <div class="dc-val">${ex.cd || '?'} / ${ex.dc || '?'}</div>
+      </div>
+      <div class="data-cell span2">
+        <div class="dc-label">P1 Next Step</div>
+        <div class="dc-val ${ex.p1NextStep ? '' : 'muted'}">${ex.p1NextStep || '—'}</div>
+      </div>
+      <div class="data-cell span2">
+        <div class="dc-label">VIP Locations (${ex.totalLocations || '?'} total)</div>
+        <div class="dc-val ${ex.vipLocations ? '' : 'muted'}">${ex.vipLocations || '—'}</div>
+      </div>
+      <div class="data-cell span2">
+        <div class="dc-label">Competitors</div>
+        <div class="dc-val ${ex.competitors ? '' : 'muted'}">${ex.competitors || '—'}</div>
+      </div>
+      <div class="data-cell span2">
+        <div class="dc-label">Critical Context</div>
+        <div class="dc-val ${ex.criticalContext ? '' : 'muted'}">${ex.criticalContext || '—'}</div>
+      </div>
+    </div>` : `
+    <div style="padding:20px 0;text-align:center;font-family:var(--font-mono);font-size:12px;color:var(--text-dim);">
+      No existing data found.<br>A new row will be created.
+    </div>`;
+
+  return `
+  <div class="pad">
+    <div style="margin-bottom:10px">${isNew ? '<span class="tag tag-orange">NEW LOGO</span>' : '<span class="tag tag-green">LOGO FOUND</span>'}</div>
+    <div class="page-title">${logo.toUpperCase()}</div>
+    <div class="page-sub" style="margin-bottom:20px">
+      ${isNew ? 'Ready to capture new logo strategy.' : 'Existing data loaded. Only changed fields will update.'}
+    </div>
+
+    <div class="card">${existingGrid}</div>
+
+    <button class="btn btn-primary" onclick="startInterview()">START INTERVIEW →</button>
+    <div class="gap12"></div>
+    <button class="btn btn-ghost" onclick="backToSearch()">← DIFFERENT LOGO</button>
+  </div>`;
+}
+
+function startInterview() {
+  S.qIdx = 1;
+  S.screen = 'question';
+  S.liveText = '';
+  render();
+}
+
+function backToSearch() {
+  S.screen = 'search';
+  S.errMsg = '';
+  render();
+}
+
+// ───────────────────────────────────────────
+// QUESTION SCREEN
+// ───────────────────────────────────────────
+function renderQuestion() {
+  const q = QS[S.qIdx];
+  const ex = S.existing;
+  const total = QS.length - 1; // questions 1-6
+
+  // Build existing value display
+  let exVal = null;
+  if (ex) {
+    if (q.id === 'cddc') exVal = `CD: ${ex.cd || 'TBD'} / DC: ${ex.dc || 'TBD'}`;
+    else if (q.id === 'p1') exVal = ex.p1NextStep;
+    else if (q.id === 'vip') exVal = [ex.vipLocations, ex.totalLocations ? `(${ex.totalLocations} total)` : ''].filter(Boolean).join(' ');
+    else if (q.id === 'comps') exVal = ex.competitors;
+    else if (q.id === 'ctx') exVal = ex.criticalContext;
+    else if (q.id === 'priority') exVal = ex.priority;
+  }
+  const hasEx = !!(exVal && exVal.trim());
+
+  const isLast = S.qIdx === QS.length - 1;
+
+  return `
+  <div class="pad">
+    <div class="q-step">QUESTION ${S.qIdx} OF ${total}</div>
+    <div class="q-prompt">${q.prompt}</div>
+    <div class="q-hint">${q.hint}</div>
+
+    ${hasEx ? `
+    <div class="existing-pill">
+      <div class="ep-label">Current Value</div>
+      <div class="ep-val">${exVal}</div>
+    </div>` : ''}
+
+    ${SR ? `<button class="mic-btn state-idle" id="micBtn" onclick="toggleRec()">
+      🎤 <span>TAP TO RECORD</span>
+    </button>` : ''}
+
+    <div class="transcript-box" id="txBox">
+      <span class="t-placeholder">Your answer appears here as you speak…</span>
+    </div>
+
+    ${hasEx ? `<button class="btn btn-ghost" onclick="keepExisting()" style="margin-bottom:10px">↩ KEEP CURRENT VALUE</button>` : ''}
+
+    ${S.errMsg ? `<div class="err-banner">${S.errMsg}</div>` : ''}
+
+    <div class="btn-row">
+      <button class="btn btn-secondary" onclick="prevQ()" style="max-width:90px">← BACK</button>
+      <button class="btn btn-primary" onclick="nextQ()">
+        ${isLast ? 'REVIEW →' : 'NEXT →'}
+      </button>
+    </div>
+  </div>`;
+}
+
+function keepExisting() {
+  const q  = QS[S.qIdx];
+  const ex = S.existing;
+  let val  = '';
+
+  if (q.id === 'cddc') val = `CD ${ex.cd || 'TBD'}, DC ${ex.dc || 'TBD'}`;
+  else if (q.id === 'p1')    val = ex.p1NextStep || '';
+  else if (q.id === 'vip')   val = [ex.vipLocations, ex.totalLocations ? ex.totalLocations + ' total' : ''].filter(Boolean).join(', ');
+  else if (q.id === 'comps') val = ex.competitors || '';
+  else if (q.id === 'ctx')   val = ex.criticalContext || '';
+  else if (q.id === 'priority') val = ex.priority || '';
+
+  S.answers[q.id] = `[KEEP] ${val}`;
+  S.liveText = S.answers[q.id];
+
+  const btn = document.getElementById('micBtn');
+  if (btn) { btn.className = 'mic-btn state-keep'; btn.innerHTML = '<span>↩ KEEPING CURRENT</span>'; }
+
+  const box = document.getElementById('txBox');
+  if (box) { box.className = 'transcript-box filled'; box.textContent = S.answers[q.id]; }
+}
+
+function nextQ() {
+  const q = QS[S.qIdx];
+
+  // Save in-progress transcript
+  if (S.liveText.trim() && !S.answers[q.id]) {
+    S.answers[q.id] = S.liveText.trim();
+  }
+
+  // Validate required
+  if (q.required && !S.answers[q.id]) {
+    S.errMsg = 'Please record an answer or keep the current value.';
+    render(); return;
+  }
+
+  S.errMsg = '';
+
+  if (S.qIdx === QS.length - 1) {
+    runClaude();
+  } else {
+    S.qIdx++;
+    S.liveText = '';
+    S.screen = 'question';
+    render();
+  }
+}
+
+function prevQ() {
+  if (S.isRec) stopRec();
+  if (S.qIdx > 1) {
+    S.qIdx--;
+    S.liveText = S.answers[QS[S.qIdx].id] || '';
+    S.screen = 'question';
+    render();
+  } else {
+    S.screen = 'found';
+    render();
+  }
+}
+
+// ───────────────────────────────────────────
+// LOADING SCREENS
+// ───────────────────────────────────────────
+function renderLoading(label, sub) {
+  return `
+  <div class="loading-screen">
+    <div class="spinner"></div>
+    <div class="loading-label">${label}</div>
+    <div class="loading-sub">${sub}</div>
+  </div>`;
+}
+
+// ───────────────────────────────────────────
+// CLAUDE CLEANUP
+// ───────────────────────────────────────────
+async function runClaude() {
+  if (S.isRec) stopRec();
+  S.screen = 'claudeLoad';
+  render();
+
+  const { apiKey } = getCfg();
+  if (!apiKey) { showSettings(); return; }
+
+  const ex = S.existing;
+  const a  = S.answers;
+
+  const sysPrompt = `You are a data structuring assistant for a logistics field operations tool called Market Brain. Clean raw voice-dictated logo strategy notes and return structured JSON.
+
+Return ONLY a valid JSON object. No markdown, no code fences, no explanation.
+
+JSON fields:
+- logo:           string (company name, properly capitalized)
+- priority:       one of exactly: "High" | "Medium" | "Low" | "TBD" | "No Productive Actions"
+- cd:             one of exactly: "Yes" | "No" | "TBD"
+- dc:             one of exactly: "Yes" | "No" | "TBD"
+- p1NextStep:     string (clear, concise next step)
+- vipLocations:   string (location names comma-separated, or "None")
+- totalLocations: string (just the number e.g. "12", or "TBD")
+- competitors:    string (competitor names/intel, or "None")
+- criticalContext: string (key notes, or empty string "")
+
+Rules:
+- If an answer starts with "[KEEP]", extract the value after [KEEP] and use it verbatim from EXISTING DATA
+- If user says "none", "n/a", "skip" for competitors or context → use "None" or ""
+- For CD/DC answers, extract cd and dc separately from the combined answer
+- If no answer and no existing value for required categorical fields → "TBD"
+- Properly capitalize company names and locations`;
+
+  const userMsg = `LOGO: ${a.logo}
+
+RAW VOICE ANSWERS:
+priority:    ${a.priority  || '(not answered)'}
+CD/DC:       ${a.cddc      || '(not answered)'}
+P1 Next Step: ${a.p1       || '(not answered)'}
+VIP Locations + Count: ${a.vip  || '(not answered)'}
+Competitors: ${a.comps     || '(not answered)'}
+Critical Context: ${a.ctx  || '(not answered)'}
+
+${ex ? `EXISTING SHEET DATA (reference for [KEEP] fields):
+${JSON.stringify(ex, null, 2)}` : 'No existing data — this is a new logo.'}`;
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true',
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: sysPrompt,
+        messages: [{ role: 'user', content: userMsg }],
+      }),
+    });
+
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+
+    const raw = data.content[0].text.replace(/```json|```/g, '').trim();
+    S.cleaned = JSON.parse(raw);
+    S.screen  = 'review';
+    render();
+  } catch(e) {
+    S.errMsg  = `Claude error: ${e.message}`;
+    S.screen  = 'question';
+    S.qIdx    = QS.length - 1;
+    render();
+  }
+}
+
+// ───────────────────────────────────────────
+// REVIEW SCREEN
+// ───────────────────────────────────────────
+function renderReview() {
+  const d = S.cleaned;
+  if (!d) return '';
+
+  const isUpdate = !!S.rowIdx;
+
+  return `
+  <div class="pad">
+    <div class="page-title">REVIEW</div>
+    <div class="page-sub">Confirm before writing to sheet.</div>
+
+    ${S.errMsg ? `<div class="err-banner">${S.errMsg}</div>` : ''}
+
+    <div class="card">
+      <div class="card-logo-name">${d.logo}</div>
+      <div class="data-grid">
+        <div class="data-cell">
+          <div class="dc-label">Priority</div>
+          <div class="dc-val">${d.priority}</div>
+        </div>
+        <div class="data-cell">
+          <div class="dc-label">CD / DC</div>
+          <div class="dc-val">${d.cd} / ${d.dc}</div>
+        </div>
+        <div class="data-cell span2">
+          <div class="dc-label">P1 Next Step</div>
+          <div class="dc-val ${d.p1NextStep ? '' : 'muted'}">${d.p1NextStep || '—'}</div>
+        </div>
+        <div class="data-cell">
+          <div class="dc-label">VIP Locations</div>
+          <div class="dc-val ${d.vipLocations && d.vipLocations !== 'None' ? '' : 'muted'}">${d.vipLocations || 'None'}</div>
+        </div>
+        <div class="data-cell">
+          <div class="dc-label">Total Locations</div>
+          <div class="dc-val">${d.totalLocations || 'TBD'}</div>
+        </div>
+        <div class="data-cell span2">
+          <div class="dc-label">Competitors</div>
+          <div class="dc-val ${d.competitors && d.competitors !== 'None' ? '' : 'muted'}">${d.competitors || 'None'}</div>
+        </div>
+        <div class="data-cell span2">
+          <div class="dc-label">Critical Context</div>
+          <div class="dc-val ${d.criticalContext ? '' : 'muted'}">${d.criticalContext || '—'}</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="text-align:center;font-family:var(--font-mono);font-size:10px;color:${isUpdate ? 'var(--orange)' : 'var(--success)'};margin-bottom:16px;letter-spacing:0.1em">
+      ${isUpdate ? '↻ UPDATING EXISTING ROW' : '+ CREATING NEW ROW'}
+    </div>
+
+    <button class="btn btn-primary" onclick="doSubmit()">WRITE TO SHEET ↗</button>
+    <div class="gap12"></div>
+    <button class="btn btn-ghost" onclick="backToQuestions()">← EDIT ANSWERS</button>
+  </div>`;
+}
+
+function backToQuestions() {
+  S.qIdx = QS.length - 1;
+  S.screen = 'question';
+  S.errMsg = '';
+  render();
+}
+
+// ───────────────────────────────────────────
+// SUBMIT
+// ───────────────────────────────────────────
+async function doSubmit() {
+  const { url } = getCfg();
+  if (!url) { showSettings(); return; }
+
+  S.screen = 'submitting';
+  render();
+
+  const payload = { ...S.cleaned, rowIndex: S.rowIdx || null };
+
+  try {
+    // Use text/plain content type to avoid CORS preflight with Apps Script
+    await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain' },
+      body: JSON.stringify(payload),
+    });
+    S.screen = 'success';
+    render();
+  } catch(e) {
+    S.errMsg  = `Submit failed: ${e.message}`;
+    S.screen  = 'review';
+    render();
+  }
+}
+
+// ───────────────────────────────────────────
+// SUCCESS SCREEN
+// ───────────────────────────────────────────
+function renderSuccess() {
+  const logo   = S.cleaned ? S.cleaned.logo : S.answers.logo;
+  const action = S.rowIdx ? 'updated' : 'added';
+  return `
+  <div class="success-screen">
+    <div class="success-check">✓</div>
+    <div class="page-title" style="margin-bottom:8px">DONE</div>
+    <div class="page-sub" style="margin-bottom:32px;font-size:15px">
+      <strong>${logo}</strong> has been ${action} in the sheet.
+    </div>
+    <button class="btn btn-primary" style="width:100%;max-width:340px" onclick="resetApp()">+ NEW LOGO</button>
+    <div class="gap12"></div>
+    <a href="https://docs.google.com/spreadsheets/d/1Q8s3uyOPOJ_dQqI3lQKqQWFdIyxLbHlb3_ajxP8_y5A/edit"
+       target="_blank" style="display:block;width:100%;max-width:340px">
+      <button class="btn btn-secondary" style="width:100%">OPEN SHEET ↗</button>
+    </a>
+  </div>`;
+}
+
+function resetApp() {
+  S = {
+    screen: 'search',
+    qIdx: 1,
+    answers: {},
+    existing: null,
+    rowIdx: null,
+    cleaned: null,
+    errMsg: '',
+    isRec: false,
+    liveText: '',
+  };
+  render();
+}
+
+// ═══════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════
+function getCfg() {
+  return {
+    apiKey: localStorage.getItem('mb_apikey') || '',
+    url:    localStorage.getItem('mb_url')    || '',
+  };
+}
+
+function showSettings() {
+  const { apiKey, url } = getCfg();
+  document.getElementById('cfg-apikey').value = apiKey;
+  document.getElementById('cfg-url').value    = url;
+  document.getElementById('modalBg').classList.add('open');
+}
+
+function closeSettings() {
+  document.getElementById('modalBg').classList.remove('open');
+}
+
+function saveSettings() {
+  const key = document.getElementById('cfg-apikey').value.trim();
+  const url = document.getElementById('cfg-url').value.trim();
+  localStorage.setItem('mb_apikey', key);
+  localStorage.setItem('mb_url',    url);
+  closeSettings();
+}
+
+// ═══════════════════════════════════════════════════════
+// BOOT
+// ═══════════════════════════════════════════════════════
+function init() {
+  initRec();
+  const { apiKey, url } = getCfg();
+  if (!apiKey || !url) showSettings();
+  render();
+}
+
+init();
+</script>
+</body>
+</html>
